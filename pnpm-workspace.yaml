@@ -3,7 +3,7 @@ packages:
   - apps/*
 
 catalog:
-  zod: ^4.3.6
+  zod: ^4.6.7
 
 overrides:
   "ssh2@1.17.0>cpu-features": "-"
