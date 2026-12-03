@@ -62,9 +62,9 @@
     "chalk": "^5.4.1",
     "cli-highlight": "^2.1.11",
     "commander": "^13.1.0",
-    "semver": "^7.7.4",
-    "smol-toml": "^1.6.1",
-    "zod": "^4.3.6"
+    "semver": "^7.8.6",
+    "smol-toml": "^1.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eddy-code/agent-core": "workspace:^",
@@ -72,9 +72,9 @@
     "@eddy-code/memory": "workspace:*",
     "@eddy-code/migration-legacy": "workspace:^",
     "@eddy-code/sdk": "workspace:^",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "@types/semver": "^7.7.0",
-    "tsx": "^4.21.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/semver": "^7.8.0",
+    "tsx": "^4.23.15"
   },
   "engines": {
     "node": ">=22.19.0"
