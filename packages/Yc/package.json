@@ -37,7 +37,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.95.2",
+    "@anthropic-ai/sdk": "^1.14.0",
     "@google/genai": "^1.49.0",
     "openai": "^6.34.0",
     "zod": "catalog:",
