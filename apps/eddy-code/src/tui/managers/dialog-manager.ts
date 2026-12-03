@@ -8,6 +8,7 @@ import { PRODUCT_NAME } from '#/constant/app';
 import { getDataDir } from '#/utils/paths';
 import type { TUIState } from '../tui-state';
 import type { LivePaneState } from '../types';
+import { WidthClip } from '../components/chrome/width-clip';
 import { ApprovalPanelComponent, type ApprovalPanelResponse } from '../components/dialogs/approval-panel';
 import { ApprovalPreviewViewer, type ApprovalPreviewBlock } from '../components/dialogs/approval-preview';
 import { HelpPanelComponent, type HelpPanelCommand } from '../components/dialogs/help-panel';
@@ -272,7 +273,7 @@ export class DialogManager {
       this.host.state.terminal,
     );
     this.host.state.ui.clear();
-    this.host.state.ui.addChild(viewer);
+    this.host.state.ui.addChild(new WidthClip(viewer));
     this.host.state.ui.setFocus(viewer);
     this.host.state.ui.requestRender(true);
     this.approvalPreview = { component: viewer, savedChildren, panel };

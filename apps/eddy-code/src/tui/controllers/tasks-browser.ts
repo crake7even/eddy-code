@@ -1,6 +1,7 @@
 import type { BackgroundTaskInfo, Session } from '@eddy-code/sdk';
 import type { Component, ProcessTerminal, TUI } from '@earendil-works/pi-tui';
 
+import { WidthClip } from '../components/chrome/width-clip';
 import { TaskOutputViewer } from '../components/dialogs/task-output-viewer';
 import { TasksBrowserApp, type TasksFilter } from '../components/dialogs/tasks-browser';
 import type { ColorPalette } from '../theme';
@@ -85,7 +86,7 @@ export class TasksBrowserController {
 
     const savedChildren = [...state.ui.children];
     state.ui.clear();
-    state.ui.addChild(component);
+    state.ui.addChild(new WidthClip(component));
     state.ui.setFocus(component);
     state.ui.requestRender(true);
 
@@ -356,7 +357,7 @@ export class TasksBrowserController {
 
     const savedBrowserChildren = [...state.ui.children];
     state.ui.clear();
-    state.ui.addChild(viewer);
+    state.ui.addChild(new WidthClip(viewer));
     state.ui.setFocus(viewer);
     state.ui.requestRender(true);
 

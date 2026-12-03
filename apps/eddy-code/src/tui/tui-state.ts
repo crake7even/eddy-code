@@ -3,6 +3,7 @@ import {
   ProcessTerminal,
   TUI,
 } from '@earendil-works/pi-tui';
+import { log } from '@eddy-code/sdk';
 
 import { FooterComponent } from './components/chrome/footer';
 import { GutterContainer } from './components/chrome/gutter-container';
@@ -15,7 +16,9 @@ import { CustomEditor } from './components/editor/custom-editor';
 import { CHROME_GUTTER } from './constant/rendering';
 import type { TasksBrowserState } from './controllers/tasks-browser';
 import { createEddyTUIThemeBundle, type EddyTUIThemeBundle } from './theme/bundle';
+import { installRenderGuard } from './utils/render-guard';
 import { createTerminalState, type TerminalState } from './utils/terminal-state';
+import { PRODUCT_NAME } from '#/constant/app';
 import type { GitLsFilesCache } from '#/utils/git/git-ls-files';
 import { createGitLsFilesCache } from '#/utils/git/git-ls-files';
 import { detectFdPath } from '#/utils/process/fd-detect';
@@ -72,21 +75,20 @@ export function createTUIState(options: EddyTUIOptions): TUIState {
   ui.setClearOnShrink(false);
 
   // ── Render safety net ──────────────────────────────────────────────
-  // pi-tui's doRender() runs inside process.nextTick + setTimeout, so
-  // exceptions become uncaughtException and can kill the process or
-  // corrupt the terminal state.  Monkey-patch doRender with a try-catch
-  // so a single bad component render doesn't take down the whole TUI.
-  const uiAny = ui as unknown as Record<string, unknown>;
-  const originalDoRender = (uiAny['doRender'] as () => void).bind(ui);
-  uiAny['doRender'] = (): void => {
-    try {
-      originalDoRender();
-    } catch {
-      // Swallow render errors to prevent a single bad component from crashing the
-      // whole TUI or corrupting terminal state. Logging here risks recursion or
-      // further terminal corruption, so we intentionally stay silent.
-    }
-  };
+  // See render-guard.ts: log render errors, restart the UI if pi-tui stopped
+  // it, and exit cleanly if renders keep failing rather than hanging frozen.
+  installRenderGuard(ui, {
+    logError: (message, error) => {
+      log.error(message, error);
+    },
+    giveUp: () => {
+      process.stderr.write(
+        `\n${PRODUCT_NAME} 界面渲染反复出错，已退出。详情见 ~/.eddy-code/logs/eddy-code.log，` +
+          '可用 `eddy -C` 继续上一个会话。\n',
+      );
+      process.exit(1);
+    },
+  });
 
   const transcriptContainer = new TranscriptContainer(CHROME_GUTTER, CHROME_GUTTER);
   const activityContainer = new GutterContainer(CHROME_GUTTER, CHROME_GUTTER);

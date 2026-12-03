@@ -231,6 +231,7 @@ export class PermissionManager {
         response = await Promise.race([customPromise, timeoutPromise]);
       } catch (error) {
         this.pendingApprovals.delete(approvalId);
+        this.agent.log.warn('approval request failed', { toolName: name, toolCallId: id, error });
         const resolved = result.resolveError?.(error);
         return await (resolved === undefined
           ? Promise.reject(error)

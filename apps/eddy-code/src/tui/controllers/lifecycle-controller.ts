@@ -1,5 +1,6 @@
 import type { Session, EddyHarness } from '@eddy-code/sdk';
 import { GutterContainer } from '../components/chrome/gutter-container';
+import { WidthClip } from '../components/chrome/width-clip';
 import { CHROME_GUTTER } from '../constant/rendering';
 import type { AuthFlowController } from './auth-flow';
 import type { SessionEventHandler } from './session-event-handler';
@@ -202,17 +203,19 @@ export class LifecycleController {
   buildLayout(): void {
     const { ui } = this.host.state;
     ui.clear();
-    ui.addChild(this.host.state.transcriptContainer);
-    ui.addChild(this.host.state.activityContainer);
-    ui.addChild(this.host.state.todoPanelContainer);
-    ui.addChild(this.host.state.queueContainer);
-    ui.addChild(this.host.state.editorContainer);
+    // Each region is clipped to the terminal width: pi-tui stops the whole UI on
+    // any over-wide line, so one component's overflow must not freeze eddy.
+    ui.addChild(new WidthClip(this.host.state.transcriptContainer));
+    ui.addChild(new WidthClip(this.host.state.activityContainer));
+    ui.addChild(new WidthClip(this.host.state.todoPanelContainer));
+    ui.addChild(new WidthClip(this.host.state.queueContainer));
+    ui.addChild(new WidthClip(this.host.state.editorContainer));
   }
 
   mountFooter(): void {
     const footerWrap = new GutterContainer(CHROME_GUTTER, CHROME_GUTTER);
     footerWrap.addChild(this.host.state.footer);
-    this.host.state.ui.addChild(footerWrap);
+    this.host.state.ui.addChild(new WidthClip(footerWrap));
   }
 
   refreshTerminalThemeTracking(): void {
